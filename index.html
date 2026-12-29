@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>zuhu — Linux Tools, Desktop Toys &amp; BL2_ReBased</title>
+<meta name="description" content="Liquid Glass Linux Cinnamon suite, Desk Gremlin, 2-in-1 sensor physics, fast Rust tools, Y2K Chrome icons, and BL2_ReBased (UE5)." />
+<style>
+  :root {
+    --bg: #070204;
+    --bg-card: rgba(20, 14, 18, 0.72);
+    --bg-glass: linear-gradient(180deg, rgba(38, 34, 42, 0.68), rgba(14, 10, 14, 0.86));
+    --border: rgba(255, 255, 255, 0.13);
+    --border-hot: rgba(255, 38, 66, 0.55);
+    --fg: #f4f2f6;
+    --muted: rgba(235, 228, 236, 0.66);
+    --crimson: #ff2442;
+    --crimson-glow: rgba(255, 36, 66, 0.35);
+    --radius: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(900px 460px at 50% -60px, rgba(200, 16, 44, 0.28), transparent 70%),
+      radial-gradient(500px 360px at 85% 25%, rgba(160, 12, 34, 0.14), transparent 70%),
+      radial-gradient(500px 360px at 15% 75%, rgba(130, 10, 28, 0.12), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 18px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #090103;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 2, 4, 0.25) 0%, rgba(8, 2, 4, 0.92) 100%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    padding: 36px 26px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .avatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 30px var(--crimson-glow);
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(26px, 4.5vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .hero p {
+    margin: 0;
+    max-width: 560px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary {
+    background: var(--crimson);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(255, 36, 66, 0.4);
+  }
+  .btn-glass {
+    background: var(--bg-glass);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px);
+  }
+  .btn-glass:hover { border-color: rgba(255, 255, 255, 0.4); }
+
+  /* Filter Pill Dock */
+  .dock-filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 16px;
+    background: var(--bg-glass);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(14px);
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .f-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .f-btn:hover { color: #fff; }
+  .f-btn.active {
+    background: var(--crimson);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(255, 36, 66, 0.35);
+  }
+
+  /* Sections */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section.hidden { display: none; }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sec-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    object-fit: cover;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+  .sec-title { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; margin: 0; }
+  .sec-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+  .card:hover {
+    border-color: var(--border-hot);
+    transform: translateY(-2px);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-name { font-size: 15px; font-weight: 700; }
+  .card-desc {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 650;
+    padding: 2.5px 7.5px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .p-ready { background: rgba(34, 197, 94, 0.16); color: #6ee7a8; border: 1px solid rgba(34,197,94,0.28); }
+  .p-beta  { background: rgba(96, 165, 250, 0.16); color: #93c5fd; border: 1px solid rgba(96,165,250,0.28); }
+  .p-early { background: rgba(251, 146, 60, 0.16); color: #fdba74; border: 1px solid rgba(251,146,60,0.3); }
+  .p-os    { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.82); }
+  .p-sens  { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .card-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255, 36, 66, 0.88);
+  }
+  .card-link.free {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .card-note { font-size: 11px; color: var(--muted); }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  footer a { color: #ff6b7d; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <img class="hero-bg" src="assets/banner.png" alt="" />
+    <div class="hero-overlay"></div>
+    <div class="hero-inner">
+      <img class="avatar" src="assets/avatar.png" alt="zuhu" />
+      <h1>zuhu</h1>
+      <p>Building Liquid Glass desktop tools, chaotic Linux toys, fast Rust utilities, custom Y2K Chrome icon packs, and BL2_ReBased (UE5).</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Get All Bundles on Patreon</a>
+        <a class="btn btn-glass" href="https://github.com/zuhuHix" target="_blank" rel="noopener">GitHub (Free &amp; Open Source)</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="dock-filters" aria-label="Filter categories">
+    <button class="f-btn active" data-filter="all" type="button">All</button>
+    <button class="f-btn" data-filter="apps" type="button">Standalone Apps</button>
+    <button class="f-btn" data-filter="glass" type="button">Liquid Glass Suite</button>
+    <button class="f-btn" data-filter="gremlin" type="button">Desk Gremlin</button>
+    <button class="f-btn" data-filter="sensors" type="button">2-in-1 Sensor Pack</button>
+    <button class="f-btn" data-filter="icons" type="button">Y2K Icons</button>
+    <button class="f-btn" data-filter="bl2" type="button">BL2_ReBased</button>
+  </nav>
+
+  <!-- Section 1: Standalone & Cross-Platform Apps -->
+  <section class="section" data-sec="apps">
+    <div class="sec-head">
+      <img class="sec-icon" src="assets/sec-apps.png" alt="" />
+      <div>
+        <h2 class="sec-title">Standalone &amp; Cross-OS Apps</h2>
+        <p class="sec-sub">Fast Rust &amp; Linux utilities that work beyond Cinnamon</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">ZXraw Explorer</span><span class="pill p-ready">Ready</span></div>
+          <p class="card-desc">Blazing-fast Rust photo &amp; RAW file manager built for photographers and videographers.</p>
+          <div class="tags"><span class="pill p-os">Linux + Windows</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Open source</span>
+          <a class="card-link free" href="https://github.com/zuhuHix/zxraw-explorer" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">WarpDesk</span><span class="pill p-ready">Ready</span></div>
+          <p class="card-desc">Instant borderless Linux↔Windows RDP switcher with grab-escaping hotkeys and auto Wi-Fi tuning.</p>
+          <div class="tags"><span class="pill p-os">Linux + Windows</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Open source</span>
+          <a class="card-link free" href="https://github.com/zuhuHix/warpdesk" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">FlashCP (+ GUI)</span><span class="pill p-ready">Ready</span></div>
+          <p class="card-desc">Copies thousands of loose files to USB in one sequential exFAT pass — up to 10.3× faster.</p>
+          <div class="tags"><span class="pill p-os">Any Linux</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Open source</span>
+          <a class="card-link free" href="https://github.com/zuhuHix/flashcp" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">MoonBeam IG</span><span class="pill p-ready">Ready</span></div>
+          <p class="card-desc">Clean standalone Instagram desktop app &amp; widget with signed installers.</p>
+          <div class="tags"><span class="pill p-os">Linux + Windows</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Desktop Vault</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Snap Area</span><span class="pill p-beta">Beta</span></div>
+          <p class="card-desc">Hotkey area screenshot tool with instant draw/arrow/text markup and auto clipboard copy.</p>
+          <div class="tags"><span class="pill p-os">Linux X11 / GNOME</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Desktop Vault</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">CalTrack</span><span class="pill p-early">Early Dev</span></div>
+          <p class="card-desc">Self-hosted Rust AI calorie &amp; macro tracker PWA powered by local Ollama or vision APIs.</p>
+          <div class="tags"><span class="pill p-os">Any OS (PWA)</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Lab Preview</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 2: Liquid Glass Desktop Suite -->
+  <section class="section" data-sec="glass">
+    <div class="sec-head">
+      <img class="sec-icon" src="assets/sec-glass.png" alt="" />
+      <div>
+        <h2 class="sec-title">Liquid Glass Cinnamon Suite</h2>
+        <p class="sec-sub">Apple-style floating glass desktop for Linux Mint / Cinnamon (0% idle GPU)</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Liquid Glass Dock</span><span class="pill p-beta">Beta</span></div>
+          <p class="card-desc">Floating centered glass dock pill with sneaky bottom-left explorer &amp; bottom-right clock/tray pills.</p>
+          <div class="tags"><span class="pill p-os">Cinnamon X11</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">1-Click Bundle</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Glass Folders</span><span class="pill p-beta">Beta</span></div>
+          <p class="card-desc">Frosted glass ~/Desktop folder overlay with Nemo context menus &amp; live file-type icons.</p>
+          <div class="tags"><span class="pill p-os">Cinnamon X11</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">1-Click Bundle</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Monochrome Tray &amp; Tray Drawer</span><span class="pill p-beta">Beta</span></div>
+          <p class="card-desc">Unifies messy system tray icons into clean monochrome symbols tucked inside a slide-out drawer.</p>
+          <div class="tags"><span class="pill p-os">Cinnamon X11</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">1-Click Bundle</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 3: Desk Gremlin -->
+  <section class="section" data-sec="gremlin">
+    <div class="sec-head">
+      <img class="sec-icon" src="assets/sec-gremlin.png" alt="" />
+      <div>
+        <h2 class="sec-title">Desk Gremlin &amp; Skin Packs</h2>
+        <p class="sec-sub">Works on any Cinnamon PC (cross-OS Rust + Tauri version in progress!)</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Desk Gremlin + 4 Skins</span><span class="pill p-ready">Ready</span></div>
+          <p class="card-desc">Pixel-art buddy that lives on your taskbar, hides behind a glitch box at your typing cursor, and talks smack when you throw it. Tilt/shake physics auto-enable on 2-in-1s.</p>
+          <div class="tags"><span class="pill p-os">Cinnamon X11</span><span class="pill p-os">Skins: alt · goth · marine · punk</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Desktop Vault</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 4: 2-in-1 / Yoga Sensor Pack -->
+  <section class="section" data-sec="sensors">
+    <div class="sec-head">
+      <img class="sec-icon" src="assets/sec-sensors.png" alt="" />
+      <div>
+        <h2 class="sec-title">2-in-1 / Yoga Sensor Pack</h2>
+        <p class="sec-sub">Hardware physics &amp; tablet mode tools for accelerometer/touch laptops</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Panel Drop + Liquid Mode</span><span class="pill p-beta">Beta</span></div>
+          <p class="card-desc">Tilt your laptop and taskbar icons slide to the low side; bump the desk in Liquid mode and they fly into the air.</p>
+          <div class="tags"><span class="pill p-sens">Accelerometer Required</span><span class="pill p-os">Cinnamon X11</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">2-in-1 Pack</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Autorotate + Glass Keys</span><span class="pill p-beta">Beta</span></div>
+          <p class="card-desc">Zero-flicker X11 screen rotation paired with a frosted-glass on-screen keyboard in tablet mode.</p>
+          <div class="tags"><span class="pill p-sens">Accelerometer + Touch</span><span class="pill p-os">Cinnamon X11</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">2-in-1 Pack</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 5: Custom Y2K Chrome Icons -->
+  <section class="section" data-sec="icons">
+    <div class="sec-head">
+      <img class="sec-icon" src="assets/sec-icons.png" alt="" />
+      <div>
+        <h2 class="sec-title">Y2K Chrome &amp; Noir Eclipse Icons</h2>
+        <p class="sec-sub">Custom liquid-chrome + crimson squircle icon packs &amp; dark desktop setups</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">Noir Eclipse Icon Pack Vol. 1</span><span class="pill p-ready">Ready</span></div>
+          <p class="card-desc">High-res 512px &amp; 256px liquid-chrome &amp; crimson squircle icons with Apple Liquid Glass edge bevels — drop straight into Linux, macOS, or Windows docks.</p>
+          <div class="tags"><span class="pill p-os">Any OS (PNG)</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Vault + Shop</span>
+          <a class="card-link" href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 6: BL2_ReBased -->
+  <section class="section" data-sec="bl2">
+    <div class="sec-head">
+      <img class="sec-icon" src="assets/sec-gamedev.png" alt="" />
+      <div>
+        <h2 class="sec-title">BL2_ReBased &amp; Game Modding</h2>
+        <p class="sec-sub">Open-source Unreal Engine 5 engine reimplementation &amp; modding tools</p>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div>
+          <div class="card-top"><span class="card-name">BL2_ReBased (UE5) + BL2_RTSE</span><span class="pill p-ready">Flagship</span></div>
+          <p class="card-desc">Borderlands 2's own files running in Unreal Engine 5, plus the in-game real-time save editor mod. Always free on GitHub; Patreon supports development.</p>
+          <div class="tags"><span class="pill p-os">Open Source</span></div>
+        </div>
+        <div class="card-foot">
+          <span class="card-note">Free on GitHub</span>
+          <a class="card-link free" href="https://github.com/zuhuHix/BL2_ReBased" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    Built by <a href="https://github.com/zuhuHix" target="_blank" rel="noopener">zuhu</a> · Support on <a href="https://www.patreon.com/c/zuhu" target="_blank" rel="noopener">Patreon</a>
+  </footer>
+</div>
+
+<script>
+  const btns = document.querySelectorAll(".f-btn");
+  const secs = document.querySelectorAll(".section");
+  btns.forEach(btn => btn.addEventListener("click", () => {
+    const f = btn.dataset.filter;
+    btns.forEach(b => b.classList.toggle("active", b === btn));
+    secs.forEach(s => s.classList.toggle("hidden", f !== "all" && s.dataset.sec !== f));
+  }));
+</script>
+</body>
+</html>
